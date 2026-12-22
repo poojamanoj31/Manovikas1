@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Let's Learn Alphabets</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-decor" aria-hidden="true">
+    <i class="blob b-peach"></i><i class="blob b-sky"></i><i class="blob b-mint"></i><i class="blob b-pink"></i>
+    <i class="rainbow-big"></i><span class="rainbow-small">🌈</span>
+    <span class="d star1">★</span><span class="d star2">★</span><span class="d star3">★</span>
+    <span class="d spark1">✦</span><span class="d spark2">✦</span><span class="d spark3">✦</span><span class="d spark4">✦</span>
+    <span class="d squig1">〰</span><span class="d squig2">〰</span><span class="d swirl1">๑</span>
+    <span class="d dot dot1"></span><span class="d dot dot2"></span><span class="d dot dot3"></span><span class="d dot dot4"></span><span class="d dot dot5"></span>
+  </div>
+  <main id="app">
+    <!-- Screen 1: Language selection -->
+    <section class="screen active" id="languageScreen">
+      <button class="home-button" aria-label="Home" title="Home" onclick="goHome()"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M12 3 2.5 11.5h2.8V20h4.6v-5.5h4.2V20h4.6v-8.5h2.8z" fill="#f48aa7"/></svg></button>
+      <div class="glass-panel language-panel">
+        <div class="star-mascot" aria-hidden="true">⭐</div>
+        <h1>Let's Learn English and<br class="desktop-break"> Malayalam Alphabets!</h1>
+        <p class="subtitle">Choose a language to begin</p>
+        <div class="language-options">
+          <button class="language-choice english-choice" onclick="chooseLanguage('english')">
+            <span class="language-symbol">Aa</span>
+            <span class="book-icon">📖</span>
+            <span class="choice-label">English</span>
+          </button>
+          <button class="language-choice malayalam-choice" onclick="chooseLanguage('malayalam')">
+            <span class="language-symbol malayalam-symbol">അ</span>
+            <span class="book-icon">📖</span>
+            <span class="choice-label">Malayalam</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen 1b: Malayalam letter groups -->
+    <section class="screen" id="groupScreen">
+      <header class="topbar">
+        <button class="round-nav" onclick="showScreen('languageScreen')" aria-label="Back"><span class="ico-back">←</span></button>
+        <h1>മലയാളം</h1>
+        <button class="round-nav home-small" onclick="goHome()" aria-label="Home"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M12 3 2.5 11.5h2.8V20h4.6v-5.5h4.2V20h4.6v-8.5h2.8z" fill="#f48aa7"/></svg></button>
+      </header>
+      <p class="screen-instruction">അക്ഷരങ്ങൾ തിരഞ്ഞെടുക്കൂ · Choose the letters</p>
+      <div class="group-options">
+        <button class="group-card swara-card" onclick="chooseGroup('swara')">
+          <span class="group-symbol">അ ആ ഇ</span>
+          <span class="group-title">സ്വരാക്ഷരങ്ങൾ</span>
+          <span class="group-sub">Swaraksharangal · 15</span>
+        </button>
+        <button class="group-card vyanjana-card" onclick="chooseGroup('vyanjana')">
+          <span class="group-symbol">ക ഖ ഗ</span>
+          <span class="group-title">വ്യഞ്ജനാക്ഷരങ്ങൾ</span>
+          <span class="group-sub">Vyanjanaksharangal · 36</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Screen 2: Four levels -->
+    <section class="screen" id="levelsScreen">
+      <header class="topbar">
+        <button class="round-nav" onclick="backFromLevels()" aria-label="Back"><span class="ico-back">←</span></button>
+        <h1 id="languageHeading">English</h1>
+        <button class="round-nav home-small" onclick="goHome()" aria-label="Home"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M12 3 2.5 11.5h2.8V20h4.6v-5.5h4.2V20h4.6v-8.5h2.8z" fill="#f48aa7"/></svg></button>
+      </header>
+      <p class="screen-instruction">Choose a level to explore!</p>
+      <div class="level-grid">
+        <div class="level-col">
+          <button class="level-card level-one" onclick="openLevelOne()" aria-label="Level 1 Listen and Learn">
+            <img class="level-img" src="assets/levels/level1.png" alt="" onerror="this.parentElement.classList.add('noimg');this.remove()">
+            <span class="level-art art-apple"><i class="sp sp1">✦</i><i class="sp sp2">✦</i><span class="apple">🍎</span><i class="grass"></i></span>
+          </button>
+          <div class="level-label c1"><b>Level 1</b><span>Listen and Learn</span></div>
+        </div>
+        <div class="level-col">
+          <button class="level-card level-two" onclick="openLevelTwo()" aria-label="Level 2 Alphabet Tracing">
+            <img class="level-img" src="assets/levels/level2.png" alt="" onerror="this.parentElement.classList.add('noimg');this.remove()">
+            <span class="level-art art-abc"><span class="abc">AB<br>C<span class="pencil">✏️</span></span></span>
+          </button>
+          <div class="level-label c2"><b>Level 2</b><span>Alphabet Tracing</span></div>
+        </div>
+        <div class="level-col">
+          <button class="level-card level-three" onclick="showComingSoon(3)" aria-label="Level 3 Matching Game">
+            <img class="level-img" src="assets/levels/level3.png" alt="" onerror="this.parentElement.classList.add('noimg');this.remove()">
+            <span class="level-art art-match"><span class="mini-grid"><i>🍎</i><i>🍎</i><i>⭐</i><i>⭐</i><i>🍌</i><i>🍌</i><i>🧒</i><i>👧</i><i>🐱</i><i>🐱</i><i>🧒</i><i>👧</i></span></span>
+          </button>
+          <div class="level-label c3"><b>Level 3</b><span>Matching Game</span></div>
+        </div>
+        <div class="level-col">
+          <button class="level-card level-four" onclick="showComingSoon(4)" aria-label="Level 4 Let's Speak">
+            <img class="level-img" src="assets/levels/level4.png" alt="" onerror="this.parentElement.classList.add('noimg');this.remove()">
+            <span class="level-art art-mic">🎤</span>
+          </button>
+          <div class="level-label c4"><b>Level 4</b><span>Let’s Speak</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen 2b: all letters at once -->
+    <section class="screen" id="overviewScreen">
+      <header class="lesson-topbar">
+        <button class="round-nav" onclick="showScreen('levelsScreen')" aria-label="Back"><span class="ico-back">←</span></button>
+        <h1 id="overviewTitle">Learn and Listen</h1>
+        <button class="round-nav home-small" onclick="goHome()" aria-label="Home"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M12 3 2.5 11.5h2.8V20h4.6v-5.5h4.2V20h4.6v-8.5h2.8z" fill="#f48aa7"/></svg></button>
+      </header>
+      <div class="lesson-shell overview-shell">
+        <div class="lesson-heading">
+          <span class="level-chip" id="overviewChip">English</span>
+          <h2 id="overviewPrompt">Touch a letter to begin</h2>
+        </div>
+        <div class="alphabet-grid" id="alphabetGrid"></div>
+      </div>
+    </section>
+
+    <!-- Screen 3: Learn and Listen -->
+    <section class="screen" id="learnScreen">
+      <header class="lesson-topbar">
+        <button class="round-nav" onclick="openOverview()" aria-label="Back to all letters"><span class="ico-back">←</span></button>
+        <h1 id="lessonTitle">Learn and Listen</h1>
+        <button class="round-nav home-small" onclick="goHome()" aria-label="Home"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M12 3 2.5 11.5h2.8V20h4.6v-5.5h4.2V20h4.6v-8.5h2.8z" fill="#f48aa7"/></svg></button>
+      </header>
+      <div class="lesson-shell">
+        <div class="lesson-heading">
+          <span class="level-chip" id="lessonLanguageChip">English</span>
+          <h2 id="lessonPrompt">Touch the letter and the word</h2>
+          <p id="lessonSubtext">Listen, look and learn at your own pace.</p>
+        </div>
+
+        <div class="learning-cards" id="learningCards">
+          <button class="learning-card letter-card" onclick="speakCurrentLetter()" aria-label="Touch to hear the letter">
+            <div class="letter-display" id="capitalLetter">A</div>
+            <div class="lowercase-display" id="smallLetter">a</div>
+            <div class="audio-pill"><span class="speaker">🔊</span><span id="letterAudioLabel">A</span></div>
+          </button>
+
+          <button class="learning-card word-card" id="wordCard" onclick="speakCurrentWord()" aria-label="Touch the picture or word to hear it">
+            <div class="picture-wrap" id="pictureWrap">
+              <img id="wordPicture" alt="" />
+              <span class="picture-emoji" id="pictureEmoji">🍎</span>
+            </div>
+            <div class="word-name" id="wordName">Apple</div>
+            <div class="audio-pill"><span class="speaker">🔊</span><span id="wordAudioLabel">Apple</span></div>
+          </button>
+        </div>
+
+        <div class="lesson-footer">
+          <button class="prompt-button" onclick="playIntro()">🔊 Hear the instruction</button>
+          <div class="letter-progress" id="letterProgress">1 of 26</div>
+          <div class="step-controls">
+            <button class="step-button" id="previousButton" onclick="previousItem()" aria-label="Previous letter"><span class="ico-back">←</span></button>
+            <button class="step-button next-button" onclick="nextItem()" aria-label="Next letter">→</button>
+          </div>
+        </div>
+        <p class="support-note">Tap the big letter, the picture, or the word to hear it again.</p>
+      </div>
+    </section>
+    <!-- Screen: Level 2 - Alphabet Tracing (English) -->
+    <section class="screen" id="traceScreen">
+      <div class="trace-top">
+        <div class="trace-top-left">
+          <button class="tr-icon" onclick="leaveTraceToLevels()" aria-label="Back">
+            <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="none" stroke="#fff" stroke-width="3"/><path d="M29 13 L15 24 L29 35Z" fill="#fff"/></svg>
+          </button>
+          <button class="tr-icon" onclick="traceShuffle()" aria-label="Random letter" title="Random letter">
+            <svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15h8c9 0 10 18 20 18h6"/><path d="M6 33h8c3 0 5-1.5 7-4"/><path d="M26 19c2-2.600 4-4 8-4h6"/><path d="M35 9l6 6-6 6"/><path d="M35 27l6 6-6 6"/></svg>
+          </button>
+        </div>
+        <div class="trace-strip" id="traceStrip"></div>
+        <div class="trace-top-right">
+          <button class="tr-icon" onclick="startDemo()" aria-label="Show me how to trace" title="Show me how">
+            <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="none" stroke="#fff" stroke-width="3"/><path d="M19 14 L34 24 L19 34Z" fill="#fff"/></svg>
+          </button>
+          <button class="tr-icon" onclick="traceClear()" aria-label="Clear and try again" title="Clear">
+            <svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a13 13 0 1 1 3 13"/><path d="M10 11v11h11"/></svg>
+          </button>
+          <button class="tr-icon tr-gear" onclick="openVoiceSettings()" aria-label="Voice settings" title="Voice settings">⚙</button>
+        </div>
+      </div>
+
+      <div class="trace-head">
+        <button class="tr-arrow tr-left" onclick="tracePrev()" aria-label="Previous letter"></button>
+        <button class="tr-letterbox" id="traceBox" onclick="traceSpeakLetter()" aria-label="Hear the letter"></button>
+        <div class="tr-isfor" id="traceIsFor" onclick="traceSpeakWord()"><span>is for</span><b id="traceWord"></b></div>
+        <button class="tr-pic" id="tracePicBtn" onclick="traceSpeakWord()" aria-label="Hear the word">
+          <img id="tracePic" alt="" /><span id="traceEmoji"></span>
+        </button>
+        <button class="tr-arrow tr-right" onclick="traceNext()" aria-label="Next letter"></button>
+      </div>
+
+      <div class="write-area" id="writeArea">
+        <svg class="tr-house" viewBox="0 0 120 330" preserveAspectRatio="xMinYMid meet" fill="none" stroke="#b3d1e2" stroke-width="2">
+          <path d="M60 8 L112 90 V300 H8 V90 Z M8 90 H112 M0 92 L60 6 L120 92"/>
+          <rect x="44" y="96" width="32" height="26"/><path d="M60 96 V122 M44 109 H76"/>
+          <rect x="22" y="150" width="28" height="30"/><path d="M36 150 V180 M22 165 H50"/>
+          <rect x="70" y="150" width="28" height="30"/><path d="M84 150 V180 M70 165 H98"/>
+          <rect x="22" y="205" width="28" height="30"/><path d="M36 205 V235 M22 220 H50"/>
+          <rect x="70" y="200" width="28" height="100"/><circle cx="76" cy="252" r="2.5"/>
+          <path d="M8 255 H20 V262 H32 V270 H44 V278 H56 V300 M56 300 H8"/>
+        </svg>
+        <canvas id="traceGuide"></canvas>
+        <canvas id="traceDemo"></canvas>
+        <canvas id="traceInk"></canvas>
+        <div class="trace-banner" id="traceBanner"></div>
+      </div>
+
+      <div class="trace-stars" id="traceStars">
+        <span class="tstar" id="tstar1">★</span><span class="tstar" id="tstar2">★</span><span class="tstar" id="tstar3">★</span>
+      </div>
+      <div class="trace-count" id="traceCount"></div>
+    </section>
+  </main>
+  <button class="settings-fab" onclick="openVoiceSettings()" aria-label="Voice settings" title="Voice settings">⚙</button>
+  <div id="voiceModal" class="modal" onclick="if(event.target===this)closeVoiceSettings()">
+    <div class="modal-box">
+      <h2>Voice settings</h2>
+      <label>English voice <select id="voiceEn"></select></label>
+      <button class="prompt-button" onclick="testVoice('en')">🔊 Test English</button>
+      <label>Malayalam voice (മലയാളം) <select id="voiceMl"></select></label>
+      <button class="prompt-button" onclick="testVoice('ml')">🔊 Test Malayalam</button>
+      <p id="voiceHint" class="support-note"></p>
+      <button class="step-button next-button wide" onclick="closeVoiceSettings()">Done</button>
+    </div>
+  </div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script src="trace_data.js"></script>
+  <script src="trace.js"></script>
+</body>
+</html>
