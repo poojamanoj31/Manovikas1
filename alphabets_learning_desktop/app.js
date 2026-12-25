@@ -14,6 +14,14 @@ function currentItem() { return getList()[currentIndex]; }
 function isMalayalam() { return currentLanguage === "malayalam"; }
 function langCode() { return isMalayalam() ? "ml-IN" : "en-US"; }
 
+// Word as HTML. For Malayalam the matching letter(s) are shown in red (see "hl" in data.js).
+function wordHTML(item) {
+  const esc = s => s.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  const w = item.word || "", h = item.hl, i = h ? w.indexOf(h) : -1;
+  if (i < 0) return esc(w);
+  return esc(w.slice(0, i)) + '<span class="hl">' + esc(h) + "</span>" + esc(w.slice(i + h.length));
+}
+
 /* ---------- navigation ---------- */
 function showScreen(id) {
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
@@ -104,8 +112,8 @@ function renderItem() {
   // Word card (hidden when the letter has no word)
   document.getElementById("wordCard").style.display = hasWord ? "flex" : "none";
   document.getElementById("learningCards").classList.toggle("single-card", !hasWord);
-  document.getElementById("wordName").textContent = item.word;
-  document.getElementById("wordAudioLabel").textContent = item.word;
+  document.getElementById("wordName").innerHTML = wordHTML(item);
+  document.getElementById("wordAudioLabel").innerHTML = wordHTML(item);
   document.getElementById("pictureEmoji").textContent = item.emoji;
 
   const img = document.getElementById("wordPicture");
