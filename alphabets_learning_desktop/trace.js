@@ -1,5 +1,5 @@
 /* =====================================================
-   Level 2 - Alphabet Tracing (English)
+   Level 2 - Alphabet Tracing (English and Malayalam)
    1. A hand shows how to trace (demo with arrows).
    2. The child traces each stroke IN ORDER, staying inside the outline.
    3. "Super!" is given only when every stroke is finished without
@@ -12,7 +12,12 @@ let inkStrokes = [];                   // kept ink: {z, si, pts:[[nx,ny]], done}
 let cur = null;                        // stroke being drawn right now
 let _audioCtx = null;
 const demo = { run: false, token: 0 };
-const TRACE_COUNT = () => LESSON_DATA.english.length;
+const TRACE_COUNT = () => getList().length;
+const mlCache = {};
+const glyphFor = ch => !isMalayalam() ? TRACE_GLYPHS[ch]
+  : mlCache[ch] || (mlCache[ch] = mlSnap(TRACE_SHAPES_ML[ch], TRACE_GLYPHS_ML[ch]));
+const allZones = () => Object.values(tr.zones);
+const zoneDone = z => z.active >= z.strokes.length;
 
 /* ---- tuning (in "letter units": the letter is 100 units tall) ---- */
 const BOUND = 6.6;     // ink centre must stay this close to the dotted line (the outline is 8.5 wide)
@@ -25,8 +30,6 @@ const LIFT_TOL = 11;   // ...or when the finger is lifted this close to the end
 
 /* ---------- entry / exit ---------- */
 function openLevelTwo() {
-  if (isMalayalam()) { showToast("Malayalam tracing is coming soon."); return; }
-  currentLanguage = "english";
   showScreen("traceScreen");
   requestAnimationFrame(() => goTrace(0, true));
 }
@@ -39,7 +42,12 @@ function goTrace(i, speak) {
   traceIndex = Math.max(0, Math.min(TRACE_COUNT() - 1, i));
   currentIndex = traceIndex;                      // lets the voice code reuse Level 1 audio
   inkStrokes = []; cur = null;
-  const item = LESSON_DATA.english[traceIndex];
+  const item = getList()[traceIndex];
+  const hasWord = !!item.word;
+  document.getElementById("traceScreen").classList.toggle("trace-ml", isMalayalam());
+  document.getElementById("traceIsFor").style.display = hasWord ? "" : "none";
+  document.getElementById("tracePicBtn").style.display = hasWord ? "" : "none";
+  document.querySelector("#traceIsFor span").textContent = isMalayalam() ? "" : "is for";
 
   document.getElementById("traceBox").textContent = item.letter;
   document.getElementById("traceWord").textContent = item.word.toLowerCase();
@@ -48,7 +56,7 @@ function goTrace(i, speak) {
   if (item.image) {
     img.onload = () => { img.style.display = "block"; };
     img.onerror = () => { em.style.display = "block"; };
-    img.src = `assets/english/${item.image}`;
+    img.src = `assets/${currentLanguage}/${item.image}`;
   } else { em.style.display = "block"; }
   document.getElementById("traceCount").textContent = `${traceIndex + 1} / ${TRACE_COUNT()}`;
 
@@ -65,22 +73,22 @@ function renderStrip() {
   const mk = (cls, txt, fn, label) => { const b = document.createElement("button"); b.className = cls; b.textContent = txt; b.onclick = fn; if (label) b.setAttribute("aria-label", label); strip.appendChild(b); return b; };
   mk("tr-strip-arrow tr-sl", "", () => { stripStart = Math.max(0, stripStart - 5); renderStrip(); }, "Earlier letters");
   for (let k = stripStart; k < Math.min(TRACE_COUNT(), stripStart + 5); k++) {
-    mk("tr-strip-box" + (k === traceIndex ? " on" : ""), LESSON_DATA.english[k].letter, () => goTrace(k, true));
+    mk("tr-strip-box" + (k === traceIndex ? " on" : ""), getList()[k].letter, () => goTrace(k, true));
   }
   mk("tr-strip-arrow tr-sr", "", () => { stripStart = Math.min(TRACE_COUNT() - 5, stripStart + 5); renderStrip(); }, "Later letters");
 }
 function tracePrev() { if (traceIndex > 0) goTrace(traceIndex - 1, true); }
 function traceNext() {
   if (traceIndex < TRACE_COUNT() - 1) goTrace(traceIndex + 1, true);
-  else { showToast("Wonderful! You traced A to Z! 🎉"); playChime(); }
+  else { showToast(isMalayalam() ? "വളരെ നന്നായി! 🎉" : "Wonderful! You traced A to Z! 🎉"); playChime(); }
 }
 function traceShuffle() {
   let r; do { r = Math.floor(Math.random() * TRACE_COUNT()); } while (r === traceIndex && TRACE_COUNT() > 1);
   goTrace(r, true);
 }
 // touching the letter says the LETTER only; touching the picture / word says the WORD only
-function traceSpeakLetter() { stopSpeech(); sayItem(LESSON_DATA.english[traceIndex], "letter"); }
-function traceSpeakWord() { stopSpeech(); animate("tracePicBtn", "bounce"); sayItem(LESSON_DATA.english[traceIndex], "word"); }
+function traceSpeakLetter() { stopSpeech(); sayItem(getList()[traceIndex], "letter"); }
+function traceSpeakWord() { stopSpeech(); animate("tracePicBtn", "bounce"); sayItem(getList()[traceIndex], "word"); }
 function traceClear() {
   endDemo(false);
   inkStrokes = []; cur = null;
@@ -98,26 +106,37 @@ function layoutTrace() {
   const [g, d, k] = cv.map(c => { const x = c.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0); return x; });
 
   const W = r.width, H = r.height;
-  const s = Math.min(H * 0.88 / 135, W * 0.0043);
-  const y0 = (H - 135 * s) / 2;
-  const ch = LESSON_DATA.english[traceIndex].letter;
+  const ml = isMalayalam(), ch = getList()[traceIndex].letter;
+  let s = Math.min(H * 0.88 / 135, W * 0.0043);
+  if (ml) {                                          // one letter, centred, as big as fits (tails included)
+    const xs = TRACE_SHAPES_ML[ch].flat().map(q => q[0]);
+    const ys = TRACE_SHAPES_ML[ch].flat().map(q => q[1]);
+    s = Math.min(H * 0.82 / (Math.max(...ys) - Math.min(...ys) + 18), W * 0.86 / (Math.max(...xs) - Math.min(...xs) + 20));
+  }
+  let y0 = (H - 135 * s) / 2;
+  if (ml) {
+    const ys = TRACE_SHAPES_ML[ch].flat().map(q => q[1]);
+    y0 = H / 2 - (Math.max(...ys) + Math.min(...ys)) / 2 * s;
+  }
   // keep only finished strokes when the window is resized
   inkStrokes = inkStrokes.filter(e => e.done);
-  tr = { W, H, s, y0, g, d, k, split: W * 0.55, zones: {
-    upper: buildZone("upper", ch.toUpperCase(), W * 0.36, s, y0),
-    lower: buildZone("lower", ch.toLowerCase(), W * 0.74, s, y0)
-  } };
-  ["upper", "lower"].forEach(key => {
+  tr = { W, H, s, y0, g, d, k, ml, split: W * 0.55, zones: ml
+    ? { letter: buildZone("letter", ch, W * 0.5, s, y0) }
+    : { upper: buildZone("upper", ch.toUpperCase(), W * 0.36, s, y0),
+        lower: buildZone("lower", ch.toLowerCase(), W * 0.74, s, y0) } };
+  Object.keys(tr.zones).forEach(key => {
     const z = tr.zones[key];
     z.active = new Set(inkStrokes.filter(e => e.z === key).map(e => e.si)).size;
   });
   drawGuide();
   redrawInk();
 }
+const tr_isMl = () => isMalayalam();
 function buildZone(key, ch, cx, s, y0) {
-  const glyph = TRACE_GLYPHS[ch];
+  const glyph = glyphFor(ch);
   let minX = 1e9, maxX = -1e9;
-  glyph.forEach(st => st.forEach(p => { minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]); }));
+  const shape = tr_isMl() ? TRACE_SHAPES_ML[ch] : glyph;
+  shape.forEach(st => st.forEach(p => { minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]); }));
   const mid = (minX + maxX) / 2;
   const strokes = glyph.map(st => st.map(p => [cx + (p[0] - mid) * s, y0 + p[1] * s]));
   const samplesBy = strokes.map(st => {
@@ -134,23 +153,28 @@ function buildZone(key, ch, cx, s, y0) {
     if (out.length < 2) out.push({ x: last[0], y: last[1] });
     return out;
   });
-  return { key, ch, cx, strokes, samplesBy, active: 0, cursor: 0, cheered: false };
+  const base = shape.map(st => st.map(p => [cx + (p[0] - mid) * s, y0 + p[1] * s]));
+  return { key, ch, cx, base, strokes, samplesBy, active: 0, cursor: 0, cheered: false };
 }
 
 function drawGuide() {
   const { W, H, s, y0, g } = tr;
   g.clearRect(0, 0, W, H);
   const yMid = y0 + 42 * s, yBase = y0 + 100 * s, yTop = y0, yDesc = y0 + 135 * s;
+  const lines = tr.ml ? [yTop, yBase] : [yTop, yMid, yBase, yDesc];
+  if (!tr.ml) {
   g.fillStyle = "rgba(255,255,255,0.45)"; g.fillRect(0, yMid, W, yBase - yMid);
   g.fillStyle = "rgba(190,222,238,0.30)"; g.fillRect(0, yTop, W, yMid - yTop);
+  }
   g.strokeStyle = "#a9cde0"; g.lineWidth = 1.6;
-  [yTop, yMid, yBase, yDesc].forEach(y => { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); });
+  lines.forEach(y => { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); });
 
-  const zones = [tr.zones.upper, tr.zones.lower];
+  const zones = allZones();
+  const thin = tr.ml ? 0.8 : 1;                        // Malayalam loops are close together
   g.lineCap = "round"; g.lineJoin = "round";
-  zones.forEach(z => z.strokes.forEach(st => { path(g, st); g.setLineDash([]); g.lineWidth = 17 * s; g.strokeStyle = "#a9cfe3"; g.stroke(); }));
-  zones.forEach(z => z.strokes.forEach(st => { path(g, st); g.lineWidth = 13.6 * s; g.strokeStyle = "#eef8fd"; g.stroke(); }));
-  zones.forEach(z => z.strokes.forEach((st, i) => { path(g, st); g.lineWidth = 3.4 * s; g.setLineDash([0.1, 5.6 * s]); g.strokeStyle = i < z.active ? "#8fcf9a" : "#5f9fc6"; g.stroke(); }));
+  zones.forEach(z => z.base.forEach(st => { path(g, st); g.setLineDash([]); g.lineWidth = 17 * s * thin; g.strokeStyle = "#a9cfe3"; g.stroke(); }));
+  zones.forEach(z => z.base.forEach(st => { path(g, st); g.lineWidth = 13.6 * s * thin; g.strokeStyle = "#eef8fd"; g.stroke(); }));
+  zones.forEach(z => z.base.forEach((st, i) => { path(g, st); g.lineWidth = 3.4 * s; g.setLineDash([0.1, 5.6 * s]); g.strokeStyle = !tr.ml && i < z.active ? "#8fcf9a" : "#5f9fc6"; g.stroke(); }));
   g.setLineDash([]);
 
   zones.forEach(z => {
@@ -214,7 +238,7 @@ function onDown(e) {
   e.preventDefault();
   if (demo.run) { endDemo(false); return; }                       // a touch skips the demonstration
   const p = ptFromEvent(e);
-  const z = p[0] < tr.split ? tr.zones.upper : tr.zones.lower;
+  const z = tr.ml ? tr.zones.letter : p[0] < tr.split ? tr.zones.upper : tr.zones.lower;
   if (z.active >= z.strokes.length) return;                        // this letter is already finished
   e.target.setPointerCapture && e.target.setPointerCapture(e.pointerId);
   cur = { z, si: z.active, pts: [p], last: p, out: 0, cursorStart: z.cursor, finished: false };
@@ -302,7 +326,7 @@ function startDemo() {
   if (!tr || currentScreen !== "traceScreen") return;
   const token = ++demo.token; demo.run = true;
   const items = [];
-  ["upper", "lower"].forEach(key => tr.zones[key].strokes.forEach(st => items.push({ st, len: totalLen(st) })));
+  allZones().forEach(z => z.strokes.forEach(st => items.push({ st, len: totalLen(st) })));
   const speed = DEMO_SPEED * tr.s, pause = 0.35;
   let acc = 0; items.forEach(it => { it.t0 = acc; it.dur = Math.max(0.35, it.len / speed); acc += it.dur + pause; });
   const total = acc, { d, W, H, s } = tr;
@@ -390,7 +414,7 @@ function celebrate(z) {
   playChime();
   setTimeout(() => playRecorded("assets/audio/english/super.mp3", "Super!", "en-US"), 260);
   updateStars();
-  if (tr.zones.upper.active >= tr.zones.upper.strokes.length && tr.zones.lower.active >= tr.zones.lower.strokes.length)
+  if (allZones().every(zoneDone))
     setTimeout(() => document.getElementById("traceStars").classList.add("cheer"), 300);
 }
 function tryAgainPop(z) {
@@ -400,11 +424,16 @@ function tryAgainPop(z) {
 function updateStars() {
   const box = document.getElementById("traceStars");
   box.classList.remove("cheer");
-  const u = tr && tr.zones.upper.active >= tr.zones.upper.strokes.length;
-  const l = tr && tr.zones.lower.active >= tr.zones.lower.strokes.length;
-  document.getElementById("tstar1").classList.toggle("on", !!u);
-  document.getElementById("tstar2").classList.toggle("on", !!l);
-  document.getElementById("tstar3").classList.toggle("on", !!(u && l));
+  // English: capital, small, both. Malayalam: stars fill as the strokes are finished.
+  let on = [false, false, false];
+  if (tr && tr.ml) {
+    const z = tr.zones.letter, part = z.active / z.strokes.length;
+    on = [part >= 1 / 3, part >= 2 / 3, part >= 1];
+  } else if (tr) {
+    const u = zoneDone(tr.zones.upper), l = zoneDone(tr.zones.lower);
+    on = [u, l, u && l];
+  }
+  on.forEach((v, i) => document.getElementById("tstar" + (i + 1)).classList.toggle("on", v));
 }
 
 /* ---------- set up ---------- */

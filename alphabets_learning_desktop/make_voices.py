@@ -35,7 +35,7 @@ if "--only" in sys.argv:
 
 # English letter names, so "A" is read as the letter and not the word "a"
 LETTER_NAMES = dict(zip("ABCDEFGHIJKLMNOPQRSTUVWXYZ",
-    ["A","bee","see","dee","ee","eff","gee","aitch","eye","jay","kay","el","em",
+    ["ay","bee","see","dee","ee","eff","gee","aitch","eye","jay","kay","el","em",
      "en","oh","pee","cue","are","ess","tee","you","vee","double you","ex","why","zee"]))
 
 def load_items():

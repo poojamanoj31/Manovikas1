@@ -257,3 +257,7 @@ body.tracing .settings-fab { display:none; }
 .trace-banner.show { opacity:1; }
 .super-pop.soft { color:#4b97c8; font-size:clamp(30px,4vw,50px); }
 @media (max-width:900px) { .tr-isfor { font-size:26px; } .tr-pic { width:110px; } }
+
+/* Malayalam letters are wider than English ones */
+#traceScreen.trace-ml .tr-letterbox { font-size: clamp(32px, 7vh, 60px); width: auto; min-width: 124px; padding: 0 14px; white-space: nowrap; }
+#traceScreen.trace-ml .tr-strip-box { font-size: 20px; width: auto; min-width: 42px; padding: 0 6px; white-space: nowrap; }
